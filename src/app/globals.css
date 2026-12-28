@@ -1,26 +1,116 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens.
+ * Brand colours come from src/config/themes.ts and are emitted per theme as
+ * html[data-theme] rules (see src/lib/theme.ts). The fallbacks below keep the
+ * stylesheet usable on its own.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand-ink: #101d32;
+  --brand-midnight: #172c46;
+  --brand-champagne: #c6a66b;
+  --brand-ivory: #f8f7f3;
+  --brand-stone: #e7e2d6;
+  --brand-slate: #56657a;
+
+  --header-h: 4.5rem;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--brand-ink);
+  --color-midnight: var(--brand-midnight);
+  --color-champagne: var(--brand-champagne);
+  --color-ivory: var(--brand-ivory);
+  --color-stone: var(--brand-stone);
+  --color-slate: var(--brand-slate);
+  /* Darker accent that passes AA on ivory, for small text. Works for every theme. */
+  --color-champagne-deep: color-mix(in oklab, var(--brand-champagne) 40%, var(--brand-ink));
+  /* Muted text on dark surfaces. */
+  --color-mist: color-mix(in oklab, var(--brand-ivory) 72%, var(--brand-ink));
+
+  --font-display: var(--font-instrument-serif), "Times New Roman", serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  /* Fluid type scale, ~1.25 ratio. */
+  --text-display: clamp(2.8rem, 1.5rem + 4.4vw, 5.9rem);
+  --text-display--line-height: 0.98;
+  --text-h1: clamp(2.4rem, 1.6rem + 3.4vw, 4.4rem);
+  --text-h1--line-height: 1.04;
+  --text-h2: clamp(2rem, 1.45rem + 2.3vw, 3.3rem);
+  --text-h2--line-height: 1.08;
+  --text-h3: clamp(1.45rem, 1.25rem + 0.8vw, 1.9rem);
+  --text-h3--line-height: 1.2;
+  --text-lead: clamp(1.08rem, 1rem + 0.35vw, 1.3rem);
+  --text-lead--line-height: 1.6;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "tnum" 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-champagne) 45%, transparent);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-champagne);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Long-form reading measure. */
+  .prose-measure {
+    max-width: 68ch;
+  }
+
+  /* Numbers that should line up in tables, dates and figures. */
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Hairline in brand gold, used where a rule separates real groups. */
+  .rule-gold {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      var(--color-champagne),
+      color-mix(in oklab, var(--color-champagne) 0%, transparent)
+    );
+  }
 }
